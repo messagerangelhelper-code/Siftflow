@@ -3,165 +3,329 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>SiftFlow</title>
-<meta name="description" content="SiftFlow sends each job to the AI that does it best." />
+<title>SiftFlow — the best AI for every job</title>
+<meta name="description" content="SiftFlow sends each job to the AI that does it best: Claude, ChatGPT, DeepSeek and more, in one app." />
+<meta name="theme-color" content="#0b0e1a" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 22h28M22 32h20M27 42h10' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
 <style>
-  :root { --bg:#0f1220; --card:#181c2e; --line:#2a2f48; --text:#eef0f8; --muted:#9aa1bd; --accent:#7c5cff; --accent2:#22d3ee; --bad:#ff6b6b; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--line); }
-  .logo { font-weight:800; font-size:20px; letter-spacing:.3px; }
-  .logo span { background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; color:transparent; }
-  .credits { font-size:14px; color:var(--muted); }
-  .credits b { color:var(--text); }
-  main { max-width:760px; margin:0 auto; padding:18px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:16px; }
-  h1 { font-size:24px; margin:0 0 6px; }
-  p.sub { color:var(--muted); margin:0 0 14px; }
-  label { display:block; font-size:14px; color:var(--muted); margin:10px 0 4px; }
-  input, textarea { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0f1324; color:var(--text); font-size:16px; font-family:inherit; }
-  textarea { min-height:120px; resize:vertical; }
-  button { cursor:pointer; border:0; border-radius:10px; padding:12px 16px; font-size:16px; font-weight:600; }
-  .primary { background:linear-gradient(90deg,var(--accent),#5b8cff); color:#fff; width:100%; margin-top:12px; }
-  .ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
+  :root {
+    --bg:#0b0e1a; --bg2:#121629; --card:#161a30; --line:#272c4a; --text:#eef0fb; --muted:#99a0c2;
+    --accent:#7c5cff; --accent2:#22d3ee; --good:#34d399; --bad:#ff6b6b; --gold:#fbbf24;
+    --grad:linear-gradient(120deg,#7c5cff,#5b8cff 55%,#22d3ee);
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--text);
+         background: radial-gradient(1200px 600px at 10% -10%, rgba(124,92,255,.18), transparent 60%),
+                     radial-gradient(900px 500px at 110% 10%, rgba(34,211,238,.12), transparent 60%), var(--bg);
+         min-height:100vh; }
+  header { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between;
+           padding:12px 18px; background:rgba(11,14,26,.82); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; letter-spacing:.2px; }
+  .brand svg { width:30px; height:30px; }
+  .brand b { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px; border:1px solid var(--line);
+          background:var(--bg2); color:var(--text); font-size:14px; font-weight:600; cursor:pointer; }
+  .pill .coin { width:16px; height:16px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fde68a,#f59e0b); }
+  .pill.low { border-color:var(--gold); }
+  main { max-width:780px; margin:0 auto; padding:18px 16px 60px; }
+  .card { background:linear-gradient(180deg,rgba(255,255,255,.02),transparent), var(--card); border:1px solid var(--line);
+          border-radius:20px; padding:18px; margin-bottom:16px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  .hero h1 { font-size:30px; line-height:1.15; margin:6px 0 8px; }
+  .hero h1 span { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p { color:var(--muted); margin:0 0 16px; font-size:16px; }
+  .ais { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+  .ais span { font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:5px 10px; }
+  label { display:block; font-size:14px; color:var(--muted); margin:12px 0 6px; }
+  input, textarea { width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--line); background:#0d1122;
+                    color:var(--text); font-size:16px; font-family:inherit; outline:none; transition:border-color .15s; }
+  input:focus, textarea:focus { border-color:var(--accent); }
+  textarea { min-height:120px; resize:vertical; line-height:1.45; }
+  button { cursor:pointer; border:0; border-radius:12px; padding:13px 16px; font-size:16px; font-weight:700; font-family:inherit; }
+  .primary { background:var(--grad); color:#fff; width:100%; box-shadow:0 8px 24px rgba(92,108,255,.35); transition:transform .1s, opacity .15s; }
+  .primary:active { transform:scale(.99); }
+  .primary[disabled] { opacity:.6; cursor:wait; }
+  .ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
   .row { display:flex; gap:10px; }
   .row > * { flex:1; }
-  .tools { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
-  .tool { background:#0f1324; border:1px solid var(--line); color:var(--text); padding:12px 6px; border-radius:12px; font-size:14px; }
-  .tool small { display:block; color:var(--muted); font-weight:400; font-size:12px; margin-top:3px; }
-  .tool.on { border-color:var(--accent); box-shadow:0 0 0 2px rgba(124,92,255,.35); }
-  .tool[disabled] { opacity:.45; cursor:not-allowed; }
-  .msg { margin-top:10px; font-size:14px; }
+  .tools { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:6px; }
+  .tool { background:#0d1122; border:1px solid var(--line); color:var(--text); padding:12px 6px; border-radius:14px;
+          font-size:14px; font-weight:700; transition:border-color .15s, transform .1s; }
+  .tool .ic { font-size:22px; display:block; margin-bottom:4px; }
+  .tool small { display:block; color:var(--muted); font-weight:500; font-size:11.5px; margin-top:3px; }
+  .tool.on { border-color:var(--accent); background:linear-gradient(180deg,rgba(124,92,255,.18),rgba(124,92,255,.04)); }
+  .tool[disabled] { opacity:.42; cursor:not-allowed; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:4px 0 2px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; background:var(--bg2); border:1px solid var(--line); color:var(--text); border-radius:999px;
+          padding:8px 12px; font-size:13px; font-weight:600; }
+  .chip:active { border-color:var(--accent); }
+  .msg { margin:10px 0 0; font-size:14px; min-height:1px; }
   .msg.bad { color:var(--bad); }
-  .result { white-space:pre-wrap; line-height:1.5; font-size:15px; }
-  .meta { color:var(--muted); font-size:12px; margin-bottom:8px; }
+  .msg.good { color:var(--good); }
+  .working { display:none; align-items:center; gap:12px; margin-top:14px; padding:14px; border-radius:14px; background:#0d1122; border:1px dashed var(--line); }
+  .working.on { display:flex; }
+  .orb { width:28px; height:28px; border-radius:50%; background:var(--grad); animation:pulse 1.2s ease-in-out infinite; flex:none; }
+  @keyframes pulse { 0%,100% { transform:scale(.85); opacity:.7 } 50% { transform:scale(1.05); opacity:1 } }
+  .working p { margin:0; color:var(--muted); font-size:14px; }
+  .result-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .badge { font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:rgba(124,92,255,.15); color:#c4b5fd; }
+  .result { line-height:1.6; font-size:15.5px; overflow-wrap:anywhere; }
+  .result h1, .result h2, .result h3 { line-height:1.25; margin:18px 0 8px; }
+  .result h1 { font-size:22px; } .result h2 { font-size:19px; } .result h3 { font-size:17px; }
+  .result p { margin:8px 0; }
+  .result ul, .result ol { padding-left:22px; }
+  .result code { background:#0d1122; padding:2px 6px; border-radius:6px; font-size:14px; }
+  .result pre { background:#0d1122; border:1px solid var(--line); padding:12px; border-radius:12px; overflow:auto; }
+  .result pre code { background:none; padding:0; }
+  .result table { border-collapse:collapse; width:100%; display:block; overflow-x:auto; }
+  .result th, .result td { border:1px solid var(--line); padding:6px 8px; text-align:left; }
+  .result img.gen { width:100%; border-radius:14px; display:block; border:1px solid var(--line); }
+  .actions { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
+  .actions button { padding:11px 8px; font-size:14px; }
+  .lib-tabs { display:flex; gap:6px; margin:4px 0 10px; flex-wrap:wrap; }
+  .lib-tabs button { padding:7px 12px; font-size:13px; border-radius:999px; background:var(--bg2); color:var(--muted); border:1px solid var(--line); }
+  .lib-tabs button.on { color:var(--text); border-color:var(--accent); }
   .lib-item { border-top:1px solid var(--line); padding:12px 0; }
-  .lib-item:first-child { border-top:0; }
-  .lib-item summary { cursor:pointer; }
-  .hidden { display:none; }
+  .lib-item:first-of-type { border-top:0; }
+  .lib-item summary { cursor:pointer; list-style:none; display:flex; gap:10px; align-items:center; }
+  .lib-item summary::-webkit-details-marker { display:none; }
+  .lib-item .thumb { width:44px; height:44px; border-radius:10px; object-fit:cover; flex:none; background:#0d1122; display:grid; place-items:center; font-size:20px; }
+  .lib-item .t { font-size:14px; font-weight:600; }
+  .lib-item .m { font-size:12px; color:var(--muted); }
+  .lib-item .body { margin-top:10px; }
+  .hidden { display:none !important; }
   a { color:var(--accent2); }
+  .overlay { position:fixed; inset:0; background:rgba(5,7,15,.72); display:flex; align-items:flex-end; justify-content:center; z-index:20; }
+  .sheet { width:100%; max-width:520px; background:var(--card); border:1px solid var(--line); border-radius:22px 22px 0 0; padding:20px 18px 26px; animation:up .2s ease-out; }
+  @keyframes up { from { transform:translateY(30px); opacity:0 } to { transform:none; opacity:1 } }
+  .sheet h2 { margin:0 0 4px; font-size:21px; }
+  .sheet p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .pack { display:flex; align-items:center; justify-content:space-between; width:100%; text-align:left; background:#0d1122;
+          border:1px solid var(--line); color:var(--text); margin-bottom:10px; padding:14px; border-radius:14px; position:relative; }
+  .pack b { font-size:16px; } .pack small { display:block; color:var(--muted); font-weight:500; margin-top:2px; }
+  .pack .price { font-size:17px; font-weight:800; }
+  .pack.best { border-color:var(--accent); }
+  .pack.best::after { content:"Best value"; position:absolute; top:-9px; right:12px; background:var(--grad); color:#fff; font-size:11px; padding:2px 8px; border-radius:999px; }
+  .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#1f2547; border:1px solid var(--line);
+           padding:11px 16px; border-radius:12px; font-size:14px; z-index:30; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:10px 0 30px; }
 </style>
 </head>
 <body>
 <header>
-  <div class="logo"><span>Sift</span>Flow</div>
-  <div class="credits hidden" id="credits"><b id="creditCount">0</b> credits · <a href="#" id="signOut">Sign out</a></div>
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><path d="M18 22h28M22 32h20M27 42h10" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+    <span><b>Sift</b>Flow</span>
+  </div>
+  <div class="row hidden" id="topRight" style="flex:none; gap:8px">
+    <button class="pill" id="creditsPill" title="Buy credits"><span class="coin"></span><span id="creditCount">0</span></button>
+    <button class="pill" id="signOut">Sign out</button>
+  </div>
 </header>
 
 <main>
-  <!-- Sign in -->
-  <section class="card" id="signinCard">
-    <h1>One app. The best AI for every job.</h1>
-    <p class="sub">Sign in with your CashCow account. New here? You get 20 free credits.</p>
+  <section class="card hero" id="signinCard">
+    <h1>One app.<br><span>The best AI for every job.</span></h1>
+    <p>Write with Claude, research with DeepSeek, make images with ChatGPT — all in one place, with one set of credits.</p>
+    <div class="ais"><span>✍️ Claude</span><span>🔎 DeepSeek</span><span>🖼️ ChatGPT</span><span>🎬 HeyGen soon</span><span>🎲 Games soon</span></div>
     <form id="signinForm">
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="email" required />
       <label for="password">Password (at least 8 characters)</label>
       <input id="password" type="password" autocomplete="current-password" minlength="8" required />
-      <div class="row" style="margin-top:12px">
-        <button type="submit" class="primary" style="margin:0">Sign in</button>
+      <div class="row" style="margin-top:14px">
+        <button type="submit" class="primary">Sign in</button>
         <button type="button" class="ghost" id="signupBtn">Create account</button>
       </div>
-      <p class="msg"><a href="#" id="resetLink">Forgot password?</a></p>
+      <p class="msg">New accounts get <b>20 free credits</b>. Same account as CashCow. · <a href="#" id="resetLink">Forgot password?</a></p>
       <p class="msg" id="authMsg"></p>
     </form>
     <form id="newPwForm" class="hidden">
       <label for="newPw">Choose a new password (at least 8 characters)</label>
       <input id="newPw" type="password" autocomplete="new-password" minlength="8" required />
-      <button type="submit" class="primary">Save new password</button>
+      <button type="submit" class="primary" style="margin-top:12px">Save new password</button>
     </form>
   </section>
 
-  <!-- Work area -->
   <section class="card hidden" id="workCard">
     <div class="tools" id="tools">
-      <button class="tool on" data-kind="write">✍️ Build / Write<small>Claude · 2 credits</small></button>
-      <button class="tool" data-kind="research">🔎 Research<small>DeepSeek · 2 credits</small></button>
-      <button class="tool" disabled>🖼️ Image<small>Coming soon</small></button>
-      <button class="tool" disabled>🎬 Video<small>Coming soon</small></button>
-      <button class="tool" disabled>🎲 Game<small>Coming soon</small></button>
-      <button class="tool" disabled>🎙️ Voice<small>Coming soon</small></button>
+      <button class="tool on" data-kind="write"><span class="ic">✍️</span>Build / Write<small>Claude · 2 credits</small></button>
+      <button class="tool" data-kind="research"><span class="ic">🔎</span>Research<small>DeepSeek · 2 credits</small></button>
+      <button class="tool" data-kind="image"><span class="ic">🖼️</span>Image<small>ChatGPT · 3 credits</small></button>
+      <button class="tool" disabled><span class="ic">🎬</span>Video<small>Coming soon</small></button>
+      <button class="tool" disabled><span class="ic">🎲</span>Game<small>Coming soon</small></button>
+      <button class="tool" disabled><span class="ic">🎙️</span>Voice<small>Coming soon</small></button>
     </div>
     <label for="prompt" id="promptLabel">What should Claude build or write?</label>
-    <textarea id="prompt" maxlength="4000" placeholder="Example: Write a 30-second ad script for a bakery's holiday sale."></textarea>
-    <button class="primary" id="goBtn">Go</button>
+    <div class="chips" id="chips"></div>
+    <textarea id="prompt" maxlength="4000" style="margin-top:10px"></textarea>
+    <button class="primary" id="goBtn" style="margin-top:12px">Go</button>
+    <div class="working" id="working"><div class="orb"></div><p id="workingText">Working…</p></div>
     <p class="msg" id="workMsg"></p>
   </section>
 
   <section class="card hidden" id="resultCard">
-    <div class="meta" id="resultMeta"></div>
+    <div class="result-head"><span class="badge" id="resultBadge"></span><span id="resultTime" style="font-size:12px;color:var(--muted)"></span></div>
     <div class="result" id="result"></div>
-    <div class="row" style="margin-top:12px">
+    <div class="actions">
       <button class="ghost" id="copyBtn">Copy</button>
       <button class="ghost" id="downloadBtn">Download</button>
+      <button class="ghost" id="shareBtn">Share</button>
     </div>
+    <button class="ghost" id="againBtn" style="width:100%; margin-top:8px">↻ Try again with changes</button>
   </section>
 
   <section class="card hidden" id="libraryCard">
-    <h2 style="margin:0 0 8px; font-size:18px">My Library</h2>
-    <div id="library"><p class="sub">Nothing yet. Your results show up here.</p></div>
+    <h2 style="margin:0 0 6px; font-size:18px">My Library</h2>
+    <div class="lib-tabs" id="libTabs">
+      <button class="on" data-f="all">All</button><button data-f="write">Writing</button><button data-f="research">Research</button><button data-f="image">Images</button>
+    </div>
+    <div id="library"><p class="msg" style="color:var(--muted)">Nothing yet. Your results show up here.</p></div>
   </section>
+
+  <footer>SiftFlow by CashCow · AI can make mistakes, so check important facts.</footer>
 </main>
+
+<div class="overlay hidden" id="buySheet">
+  <div class="sheet">
+    <h2>Get more credits</h2>
+    <p>1 credit ≈ 10¢. Writing and research use 2 credits, images use 3.</p>
+    <div id="packs"></div>
+    <button class="ghost" id="closeBuy" style="width:100%">Not now</button>
+    <p class="msg" id="buyMsg"></p>
+  </div>
+</div>
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+  import { marked } from "https://cdn.jsdelivr.net/npm/marked@12/+esm";
+  import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3/+esm";
 
   const SUPABASE_URL = "https://wbugdujmydwmzemccbiy.supabase.co";
   const SUPABASE_KEY = "sb_publishable_4RYit1aVs5Egh3gJsx2bJA_m6Kje0ES";
   const API = "https://cashcow-reviews-api.onrender.com/api/sf";
   const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
-
   const $ = (id) => document.getElementById(id);
-  const LABELS = {
-    write: ["What should Claude build or write?", "Example: Write a 30-second ad script for a bakery's holiday sale."],
-    research: ["What should DeepSeek research?", "Example: What do small bakeries charge for custom cakes, and what sells best?"],
-  };
-  let kind = "write";
-  let session = null;
-  let resetting = /type=recovery/.test(location.hash);
-  let last = null;
 
-  function show(id, on) { $(id).classList.toggle("hidden", !on); }
-  function say(id, text, bad) { $(id).textContent = text || ""; $(id).classList.toggle("bad", !!bad); }
+  const TOOLS = {
+    write: { label: "What should Claude build or write?", ai: "Claude", icon: "✍️",
+      placeholder: "Example: Write a 30-second ad script for a bakery's holiday sale.",
+      wait: ["Claude is thinking…", "Drafting…", "Polishing the words…"],
+      chips: [
+        ["📣 Ad script", "Write a 30-second ad script for my business: [describe your business and offer]."],
+        ["📄 Business plan", "Write a one-page business plan for: [your idea]. Include the problem, customers, pricing and first steps."],
+        ["📱 Social posts", "Write 5 short social media posts for [your business] that get people to [goal]."],
+        ["✉️ Email", "Write a friendly email to [who] about [what]. Keep it short."],
+        ["🧩 App idea", "Plan a simple app that [does what]. List the screens, features and what to build first."],
+      ] },
+    research: { label: "What should DeepSeek research?", ai: "DeepSeek", icon: "🔎",
+      placeholder: "Example: What do small bakeries charge for custom cakes, and what sells best?",
+      wait: ["DeepSeek is researching…", "Pulling the key facts together…", "Writing your report… (up to a minute)"],
+      chips: [
+        ["📊 Market research", "Research the market for [product or service] in the USA: customers, competitors and typical prices."],
+        ["🥊 Competitors", "Who are the main competitors to [business], and how do they price and market themselves?"],
+        ["💡 Trends", "What are the current trends in [industry], and what opportunities do they create for a small business?"],
+        ["❓ Explain it", "Explain [topic] in simple words, with examples."],
+      ] },
+    image: { label: "Describe the image ChatGPT should make", ai: "ChatGPT", icon: "🖼️",
+      placeholder: "Example: A cheerful cartoon cow wearing sunglasses, holding money, on a gold background.",
+      wait: ["ChatGPT is painting…", "Adding the details…", "Almost there… (up to a minute)"],
+      chips: [
+        ["🏷️ Logo", "A simple, modern logo for [business name], [style and colors], on a plain background."],
+        ["📣 Ad image", "An eye-catching ad image for [product], bright colors, room for text at the top."],
+        ["🎲 Game art", "Board game cover art for a game about [theme], colorful and fun, no text."],
+        ["📸 Product photo", "A clean studio product photo of [product] on a white background, soft shadows."],
+      ] },
+  };
+
+  let kind = "write", session = null, resetting = /type=recovery/.test(location.hash);
+  let last = null, me = null, library = [], libFilter = "all", waitTimer = null;
+
+  const show = (id, on) => $(id).classList.toggle("hidden", !on);
+  function say(id, text, tone) { const el = $(id); el.textContent = text || ""; el.className = "msg" + (tone ? " " + tone : ""); }
+  function toast(text) { const t = document.createElement("div"); t.className = "toast"; t.textContent = text; document.body.append(t); setTimeout(() => t.remove(), 2600); }
+  const isImage = (it) => it.kind === "image";
+  const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
+  const tool = (k) => TOOLS[k] || TOOLS.write;
 
   async function api(path, opts = {}) {
-    const res = await fetch(API + path, {
-      ...opts,
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
-    });
+    const res = await fetch(API + path, { ...opts, headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token } });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Try again.");
+    if (!res.ok) { const err = new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Try again."); err.status = res.status; throw err; }
     return data;
   }
 
+  function setCredits(n) { $("creditCount").textContent = n; $("creditsPill").classList.toggle("low", n < 5); }
+
   async function loadMe() {
-    try {
-      const me = await api("/me");
-      $("creditCount").textContent = me.credits;
-    } catch (e) { say("workMsg", e.message, true); }
+    try { me = await api("/me"); setCredits(me.credits); renderPacks(); }
+    catch (e) { say("workMsg", e.message, "bad"); }
+  }
+
+  function fillResult(box, item) {
+    box.textContent = "";
+    if (isImage(item)) {
+      const img = document.createElement("img");
+      img.className = "gen"; img.alt = item.prompt || "Generated image"; img.src = item.result; img.loading = "lazy";
+      box.append(img);
+    } else box.innerHTML = md(item.result);
+  }
+
+  function renderLibrary() {
+    const box = $("library");
+    box.textContent = "";
+    const items = library.filter((it) => libFilter === "all" || it.kind === libFilter);
+    if (!items.length) { box.innerHTML = '<p class="msg" style="color:var(--muted)">Nothing here yet. Your results show up here.</p>'; return; }
+    for (const it of items) {
+      const d = document.createElement("details"); d.className = "lib-item";
+      const s = document.createElement("summary");
+      let thumb;
+      if (isImage(it)) { thumb = document.createElement("img"); thumb.src = it.result; thumb.alt = ""; thumb.loading = "lazy"; }
+      else { thumb = document.createElement("div"); thumb.textContent = tool(it.kind).icon; }
+      thumb.className = "thumb";
+      const txt = document.createElement("div");
+      const t = document.createElement("div"); t.className = "t"; t.textContent = it.prompt.length > 70 ? it.prompt.slice(0, 70) + "…" : it.prompt;
+      const m = document.createElement("div"); m.className = "m"; m.textContent = `${tool(it.kind).ai} · ${new Date(it.created_at).toLocaleString()}`;
+      txt.append(t, m); s.append(thumb, txt);
+      const body = document.createElement("div"); body.className = "body result";
+      fillResult(body, it);
+      const open = document.createElement("button"); open.className = "ghost"; open.textContent = "Open in results";
+      open.style.cssText = "width:100%;margin-top:10px;padding:9px;font-size:14px";
+      open.addEventListener("click", (e) => { e.preventDefault(); showResult(it); });
+      body.append(open);
+      d.append(s, body); box.append(d);
+    }
   }
 
   async function loadLibrary() {
-    try {
-      const { items } = await api("/library");
-      const box = $("library");
-      box.textContent = "";
-      if (!items.length) { box.innerHTML = '<p class="sub">Nothing yet. Your results show up here.</p>'; return; }
-      for (const it of items) {
-        const d = document.createElement("details");
-        d.className = "lib-item";
-        const s = document.createElement("summary");
-        s.textContent = `${it.kind === "research" ? "🔎" : "✍️"} ${it.prompt.slice(0, 80)}${it.prompt.length > 80 ? "…" : ""}`;
-        const meta = document.createElement("div");
-        meta.className = "meta";
-        meta.textContent = `${it.ai} · ${new Date(it.created_at).toLocaleString()}`;
-        const body = document.createElement("div");
-        body.className = "result";
-        body.textContent = it.result;
-        d.append(s, meta, body);
-        box.append(d);
-      }
-    } catch (e) { /* library is optional on load */ }
+    try { library = (await api("/library")).items || []; renderLibrary(); } catch { /* optional */ }
+  }
+
+  function showResult(item) {
+    last = item;
+    $("resultBadge").textContent = `${tool(item.kind).icon} ${tool(item.kind).ai}`;
+    $("resultTime").textContent = item.created_at ? new Date(item.created_at).toLocaleString() : "Just now";
+    fillResult($("result"), item);
+    $("downloadBtn").textContent = isImage(item) ? "Save image" : "Download";
+    show("resultCard", true);
+    $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function selectTool(k) {
+    kind = k;
+    document.querySelectorAll(".tool[data-kind]").forEach((t) => t.classList.toggle("on", t.dataset.kind === k));
+    $("promptLabel").textContent = TOOLS[k].label;
+    $("prompt").placeholder = TOOLS[k].placeholder;
+    const chips = $("chips"); chips.textContent = "";
+    for (const [name, text] of TOOLS[k].chips) {
+      const c = document.createElement("button"); c.className = "chip"; c.type = "button"; c.textContent = name;
+      c.addEventListener("click", () => {
+        const p = $("prompt"); p.value = text; p.focus();
+        const i = text.indexOf("["); if (i >= 0) p.setSelectionRange(i, text.indexOf("]", i) + 1);
+      });
+      chips.append(c);
+    }
   }
 
   function refresh() {
@@ -171,98 +335,156 @@
     show("newPwForm", resetting && signedIn);
     show("workCard", signedIn && !resetting);
     show("libraryCard", signedIn && !resetting);
-    show("credits", signedIn);
-    if (signedIn && !resetting) { loadMe(); loadLibrary(); }
+    show("topRight", signedIn);
     if (!signedIn) show("resultCard", false);
+    if (signedIn && !resetting) { loadMe().then(claimPurchase); loadLibrary(); }
   }
 
+  // ---- Buying credits
+  function renderPacks() {
+    const box = $("packs"); box.textContent = "";
+    if (!me || !me.packs) return;
+    for (const key of ["starter", "creator", "pro", "topup"]) {
+      const p = me.packs[key]; if (!p) continue;
+      const b = document.createElement("button"); b.className = "pack" + (key === "creator" ? " best" : "");
+      const left = document.createElement("div");
+      const title = document.createElement("b"); title.textContent = p.label.replace("SiftFlow ", "");
+      const sub = document.createElement("small"); sub.textContent = `${(p.price / p.credits).toFixed(1)}¢ per credit`;
+      left.append(title, sub);
+      const price = document.createElement("span"); price.className = "price"; price.textContent = "$" + (p.price / 100).toFixed(2);
+      b.append(left, price);
+      b.addEventListener("click", () => buy(key, b));
+      box.append(b);
+    }
+  }
+  async function buy(key, btn) {
+    btn.disabled = true; say("buyMsg", "Opening secure checkout…");
+    try { const { url } = await api("/checkout", { method: "POST", body: JSON.stringify({ pack: key }) }); location.href = url; }
+    catch (e) { say("buyMsg", e.message, "bad"); btn.disabled = false; }
+  }
+  let claiming = false;
+  async function claimPurchase() {
+    const params = new URLSearchParams(location.search);
+    if (params.get("sf_cancel")) { history.replaceState(null, "", location.pathname); toast("Checkout canceled. No charge."); }
+    const sid = params.get("sf_session");
+    if (!sid || claiming) return;
+    claiming = true;
+    try {
+      const r = await api("/claim", { method: "POST", body: JSON.stringify({ session_id: sid }) });
+      setCredits(r.credits);
+      toast(r.added ? `🎉 ${r.added} credits added!` : "Those credits are already on your account.");
+    } catch (e) { toast(e.message); }
+    history.replaceState(null, "", location.pathname);
+    claiming = false;
+  }
+  $("creditsPill").addEventListener("click", () => { say("buyMsg", ""); show("buySheet", true); });
+  $("closeBuy").addEventListener("click", () => show("buySheet", false));
+  $("buySheet").addEventListener("click", (e) => { if (e.target.id === "buySheet") show("buySheet", false); });
+
+  // ---- Auth
   sb.auth.onAuthStateChange((event, s) => {
+    const changed = (s?.user?.id || null) !== (session?.user?.id || null);
     session = s;
     if (event === "PASSWORD_RECOVERY") resetting = true;
-    refresh();
+    if (changed || event === "PASSWORD_RECOVERY" || event === "SIGNED_OUT") refresh();
   });
   session = (await sb.auth.getSession()).data.session;
+  selectTool("write");
   refresh();
 
   $("signinForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    say("authMsg", "");
+    e.preventDefault(); say("authMsg", "");
     const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
-    if (error) say("authMsg", /invalid/i.test(error.message) ? "That email and password don't match." : error.message, true);
+    if (error) say("authMsg", /invalid/i.test(error.message) ? "That email and password don't match." : error.message, "bad");
   });
-
   $("signupBtn").addEventListener("click", async () => {
     const email = $("email").value.trim(), password = $("password").value;
-    if (!email || password.length < 8) return say("authMsg", "Enter your email and a password of at least 8 characters.", true);
+    if (!email || password.length < 8) return say("authMsg", "Enter your email and a password of at least 8 characters, then tap Create account.", "bad");
     const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } });
-    if (error) return say("authMsg", "Couldn't create the account: " + error.message, true);
+    if (error) return say("authMsg", "Couldn't create the account: " + error.message, "bad");
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0)
-      return say("authMsg", "That email already has a CashCow account. Tap Sign in.", true);
-    if (!data.session) say("authMsg", "Check your email and tap the link to confirm your account.");
+      return say("authMsg", "That email already has a CashCow account. Tap Sign in.", "bad");
+    if (!data.session) say("authMsg", "Almost done! Check your email and tap the link to confirm your account.", "good");
   });
-
   $("resetLink").addEventListener("click", async (e) => {
     e.preventDefault();
     const email = $("email").value.trim();
-    if (!email) return say("authMsg", "Enter your email first.", true);
+    if (!email) return say("authMsg", "Enter your email first, then tap Forgot password.", "bad");
     await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
-    say("authMsg", "If that email has an account, a reset link is on its way.");
+    say("authMsg", "If that email has an account, a reset link is on its way.", "good");
   });
-
   $("newPwForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const { error } = await sb.auth.updateUser({ password: $("newPw").value });
-    if (error) return say("authMsg", "Couldn't save it. Use at least 8 characters.", true);
-    resetting = false;
-    history.replaceState(null, "", location.pathname);
-    refresh();
+    if (error) return say("authMsg", "Couldn't save it. Use at least 8 characters.", "bad");
+    resetting = false; history.replaceState(null, "", location.pathname); refresh(); toast("New password saved.");
+  });
+  $("signOut").addEventListener("click", async () => { await sb.auth.signOut(); });
+
+  // ---- Tools and jobs
+  document.querySelectorAll(".tool[data-kind]").forEach((b) => b.addEventListener("click", () => selectTool(b.dataset.kind)));
+  $("libTabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    libFilter = b.dataset.f;
+    document.querySelectorAll("#libTabs button").forEach((x) => x.classList.toggle("on", x === b));
+    renderLibrary();
   });
 
-  $("signOut").addEventListener("click", async (e) => { e.preventDefault(); await sb.auth.signOut(); });
-
-  document.querySelectorAll(".tool[data-kind]").forEach((b) => b.addEventListener("click", () => {
-    kind = b.dataset.kind;
-    document.querySelectorAll(".tool").forEach((t) => t.classList.toggle("on", t === b));
-    $("promptLabel").textContent = LABELS[kind][0];
-    $("prompt").placeholder = LABELS[kind][1];
-  }));
+  function startWaiting() {
+    const lines = TOOLS[kind].wait; let i = 0;
+    $("workingText").textContent = lines[0];
+    $("working").classList.add("on");
+    waitTimer = setInterval(() => { i = Math.min(i + 1, lines.length - 1); $("workingText").textContent = lines[i]; }, 6000);
+  }
+  function stopWaiting() { clearInterval(waitTimer); $("working").classList.remove("on"); }
 
   $("goBtn").addEventListener("click", async () => {
     const prompt = $("prompt").value.trim();
-    if (prompt.length < 3) return say("workMsg", "Type what you want first.", true);
-    $("goBtn").disabled = true;
-    $("goBtn").textContent = kind === "research" ? "Researching… (up to a minute)" : "Working…";
-    say("workMsg", "");
+    if (prompt.length < 3) return say("workMsg", "Type what you want first, or tap an idea above.", "bad");
+    if (/\[[^\]]+\]/.test(prompt)) return say("workMsg", "Replace the [brackets] with your own details first.", "bad");
+    $("goBtn").disabled = true; say("workMsg", ""); startWaiting();
     try {
-      last = await api("/jobs", { method: "POST", body: JSON.stringify({ kind, prompt }) });
-      $("creditCount").textContent = last.credits;
-      $("resultMeta").textContent = `${last.ai === "deepseek" ? "DeepSeek research" : "Claude"} · ${prompt.slice(0, 60)}`;
-      $("result").textContent = last.result;
-      show("resultCard", true);
-      $("resultCard").scrollIntoView({ behavior: "smooth" });
+      const r = await api("/jobs", { method: "POST", body: JSON.stringify({ kind, prompt }) });
+      setCredits(r.credits);
+      showResult({ ...r, prompt, created_at: new Date().toISOString() });
       loadLibrary();
     } catch (e) {
-      say("workMsg", e.message, true);
+      say("workMsg", e.message, "bad");
+      if (e.status === 402) show("buySheet", true);
       loadMe();
-    } finally {
-      $("goBtn").disabled = false;
-      $("goBtn").textContent = "Go";
-    }
+    } finally { stopWaiting(); $("goBtn").disabled = false; }
+  });
+
+  $("againBtn").addEventListener("click", () => {
+    if (!last) return;
+    selectTool(last.kind); $("prompt").value = last.prompt;
+    $("workCard").scrollIntoView({ behavior: "smooth" }); $("prompt").focus();
   });
 
   $("copyBtn").addEventListener("click", async () => {
     if (!last) return;
-    try { await navigator.clipboard.writeText(last.result); $("copyBtn").textContent = "Copied ✓"; }
-    catch { $("copyBtn").textContent = "Couldn't copy"; }
-    setTimeout(() => ($("copyBtn").textContent = "Copy"), 1500);
+    try { await navigator.clipboard.writeText(last.result); toast(isImage(last) ? "Image link copied" : "Copied"); }
+    catch { toast("Couldn't copy on this device"); }
   });
 
-  $("downloadBtn").addEventListener("click", () => {
+  $("downloadBtn").addEventListener("click", async () => {
     if (!last) return;
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([last.result], { type: "text/plain" }));
-    a.download = `siftflow-${last.kind}-${last.id.slice(0, 8)}.txt`;
+    if (isImage(last)) {
+      try { const blob = await (await fetch(last.result)).blob(); a.href = URL.createObjectURL(blob); a.download = `siftflow-image-${(last.id || "").slice(0, 8)}.png`; }
+      catch { window.open(last.result, "_blank"); return; }
+    } else {
+      a.href = URL.createObjectURL(new Blob([last.result], { type: "text/markdown" }));
+      a.download = `siftflow-${last.kind}-${(last.id || "").slice(0, 8)}.md`;
+    }
     a.click();
+  });
+
+  $("shareBtn").addEventListener("click", async () => {
+    if (!last) return;
+    const data = isImage(last) ? { title: "Made with SiftFlow", url: last.result } : { title: "Made with SiftFlow", text: last.result.slice(0, 4000) };
+    try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url || data.text); toast("Copied to share"); } }
+    catch { /* share canceled */ }
   });
 </script>
 </body>
