@@ -108,7 +108,7 @@
 
   const SUPABASE_URL = "https://wbugdujmydwmzemccbiy.supabase.co";
   const SUPABASE_KEY = "sb_publishable_4RYit1aVs5Egh3gJsx2bJA_m6Kje0ES";
-  const API = "https://siftflow-api.onrender.com";
+  const API = "https://cashcow-reviews-api.onrender.com/api/sf";
   const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const $ = (id) => document.getElementById(id);
@@ -136,14 +136,14 @@
 
   async function loadMe() {
     try {
-      const me = await api("/api/me");
+      const me = await api("/me");
       $("creditCount").textContent = me.credits;
     } catch (e) { say("workMsg", e.message, true); }
   }
 
   async function loadLibrary() {
     try {
-      const { items } = await api("/api/library");
+      const { items } = await api("/library");
       const box = $("library");
       box.textContent = "";
       if (!items.length) { box.innerHTML = '<p class="sub">Nothing yet. Your results show up here.</p>'; return; }
@@ -234,7 +234,7 @@
     $("goBtn").textContent = kind === "research" ? "Researching… (up to a minute)" : "Working…";
     say("workMsg", "");
     try {
-      last = await api("/api/jobs", { method: "POST", body: JSON.stringify({ kind, prompt }) });
+      last = await api("/jobs", { method: "POST", body: JSON.stringify({ kind, prompt }) });
       $("creditCount").textContent = last.credits;
       $("resultMeta").textContent = `${last.ai === "deepseek" ? "DeepSeek research" : "Claude"} · ${prompt.slice(0, 60)}`;
       $("result").textContent = last.result;
