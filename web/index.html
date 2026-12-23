@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SiftFlow</title>
+<meta name="description" content="SiftFlow sends each job to the AI that does it best." />
+<style>
+  :root { --bg:#0f1220; --card:#181c2e; --line:#2a2f48; --text:#eef0f8; --muted:#9aa1bd; --accent:#7c5cff; --accent2:#22d3ee; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--line); }
+  .logo { font-weight:800; font-size:20px; letter-spacing:.3px; }
+  .logo span { background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; color:transparent; }
+  .credits { font-size:14px; color:var(--muted); }
+  .credits b { color:var(--text); }
+  main { max-width:760px; margin:0 auto; padding:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:16px; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  p.sub { color:var(--muted); margin:0 0 14px; }
+  label { display:block; font-size:14px; color:var(--muted); margin:10px 0 4px; }
+  input, textarea { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0f1324; color:var(--text); font-size:16px; font-family:inherit; }
+  textarea { min-height:120px; resize:vertical; }
+  button { cursor:pointer; border:0; border-radius:10px; padding:12px 16px; font-size:16px; font-weight:600; }
+  .primary { background:linear-gradient(90deg,var(--accent),#5b8cff); color:#fff; width:100%; margin-top:12px; }
+  .ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
+  .row { display:flex; gap:10px; }
+  .row > * { flex:1; }
+  .tools { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+  .tool { background:#0f1324; border:1px solid var(--line); color:var(--text); padding:12px 6px; border-radius:12px; font-size:14px; }
+  .tool small { display:block; color:var(--muted); font-weight:400; font-size:12px; margin-top:3px; }
+  .tool.on { border-color:var(--accent); box-shadow:0 0 0 2px rgba(124,92,255,.35); }
+  .tool[disabled] { opacity:.45; cursor:not-allowed; }
+  .msg { margin-top:10px; font-size:14px; }
+  .msg.bad { color:var(--bad); }
+  .result { white-space:pre-wrap; line-height:1.5; font-size:15px; }
+  .meta { color:var(--muted); font-size:12px; margin-bottom:8px; }
+  .lib-item { border-top:1px solid var(--line); padding:12px 0; }
+  .lib-item:first-child { border-top:0; }
+  .lib-item summary { cursor:pointer; }
+  .hidden { display:none; }
+  a { color:var(--accent2); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span>Sift</span>Flow</div>
+  <div class="credits hidden" id="credits"><b id="creditCount">0</b> credits · <a href="#" id="signOut">Sign out</a></div>
+</header>
+
+<main>
+  <!-- Sign in -->
+  <section class="card" id="signinCard">
+    <h1>One app. The best AI for every job.</h1>
+    <p class="sub">Sign in with your CashCow account. New here? You get 20 free credits.</p>
+    <form id="signinForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required />
+      <label for="password">Password (at least 8 characters)</label>
+      <input id="password" type="password" autocomplete="current-password" minlength="8" required />
+      <div class="row" style="margin-top:12px">
+        <button type="submit" class="primary" style="margin:0">Sign in</button>
+        <button type="button" class="ghost" id="signupBtn">Create account</button>
+      </div>
+      <p class="msg"><a href="#" id="resetLink">Forgot password?</a></p>
+      <p class="msg" id="authMsg"></p>
+    </form>
+    <form id="newPwForm" class="hidden">
+      <label for="newPw">Choose a new password (at least 8 characters)</label>
+      <input id="newPw" type="password" autocomplete="new-password" minlength="8" required />
+      <button type="submit" class="primary">Save new password</button>
+    </form>
+  </section>
+
+  <!-- Work area -->
+  <section class="card hidden" id="workCard">
+    <div class="tools" id="tools">
+      <button class="tool on" data-kind="write">✍️ Build / Write<small>Claude · 2 credits</small></button>
+      <button class="tool" data-kind="research">🔎 Research<small>DeepSeek · 2 credits</small></button>
+      <button class="tool" disabled>🖼️ Image<small>Coming soon</small></button>
+      <button class="tool" disabled>🎬 Video<small>Coming soon</small></button>
+      <button class="tool" disabled>🎲 Game<small>Coming soon</small></button>
+      <button class="tool" disabled>🎙️ Voice<small>Coming soon</small></button>
+    </div>
+    <label for="prompt" id="promptLabel">What should Claude build or write?</label>
+    <textarea id="prompt" maxlength="4000" placeholder="Example: Write a 30-second ad script for a bakery's holiday sale."></textarea>
+    <button class="primary" id="goBtn">Go</button>
+    <p class="msg" id="workMsg"></p>
+  </section>
+
+  <section class="card hidden" id="resultCard">
+    <div class="meta" id="resultMeta"></div>
+    <div class="result" id="result"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="copyBtn">Copy</button>
+      <button class="ghost" id="downloadBtn">Download</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="libraryCard">
+    <h2 style="margin:0 0 8px; font-size:18px">My Library</h2>
+    <div id="library"><p class="sub">Nothing yet. Your results show up here.</p></div>
+  </section>
+</main>
+
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  const SUPABASE_URL = "https://wbugdujmydwmzemccbiy.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_4RYit1aVs5Egh3gJsx2bJA_m6Kje0ES";
+  const API = "https://siftflow-api.onrender.com";
+  const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const $ = (id) => document.getElementById(id);
+  const LABELS = {
+    write: ["What should Claude build or write?", "Example: Write a 30-second ad script for a bakery's holiday sale."],
+    research: ["What should DeepSeek research?", "Example: What do small bakeries charge for custom cakes, and what sells best?"],
+  };
+  let kind = "write";
+  let session = null;
+  let resetting = /type=recovery/.test(location.hash);
+  let last = null;
+
+  function show(id, on) { $(id).classList.toggle("hidden", !on); }
+  function say(id, text, bad) { $(id).textContent = text || ""; $(id).classList.toggle("bad", !!bad); }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(API + path, {
+      ...opts,
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Try again.");
+    return data;
+  }
+
+  async function loadMe() {
+    try {
+      const me = await api("/api/me");
+      $("creditCount").textContent = me.credits;
+    } catch (e) { say("workMsg", e.message, true); }
+  }
+
+  async function loadLibrary() {
+    try {
+      const { items } = await api("/api/library");
+      const box = $("library");
+      box.textContent = "";
+      if (!items.length) { box.innerHTML = '<p class="sub">Nothing yet. Your results show up here.</p>'; return; }
+      for (const it of items) {
+        const d = document.createElement("details");
+        d.className = "lib-item";
+        const s = document.createElement("summary");
+        s.textContent = `${it.kind === "research" ? "🔎" : "✍️"} ${it.prompt.slice(0, 80)}${it.prompt.length > 80 ? "…" : ""}`;
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = `${it.ai} · ${new Date(it.created_at).toLocaleString()}`;
+        const body = document.createElement("div");
+        body.className = "result";
+        body.textContent = it.result;
+        d.append(s, meta, body);
+        box.append(d);
+      }
+    } catch (e) { /* library is optional on load */ }
+  }
+
+  function refresh() {
+    const signedIn = !!session;
+    show("signinCard", !signedIn || resetting);
+    show("signinForm", !resetting);
+    show("newPwForm", resetting && signedIn);
+    show("workCard", signedIn && !resetting);
+    show("libraryCard", signedIn && !resetting);
+    show("credits", signedIn);
+    if (signedIn && !resetting) { loadMe(); loadLibrary(); }
+    if (!signedIn) show("resultCard", false);
+  }
+
+  sb.auth.onAuthStateChange((event, s) => {
+    session = s;
+    if (event === "PASSWORD_RECOVERY") resetting = true;
+    refresh();
+  });
+  session = (await sb.auth.getSession()).data.session;
+  refresh();
+
+  $("signinForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    say("authMsg", "");
+    const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+    if (error) say("authMsg", /invalid/i.test(error.message) ? "That email and password don't match." : error.message, true);
+  });
+
+  $("signupBtn").addEventListener("click", async () => {
+    const email = $("email").value.trim(), password = $("password").value;
+    if (!email || password.length < 8) return say("authMsg", "Enter your email and a password of at least 8 characters.", true);
+    const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } });
+    if (error) return say("authMsg", "Couldn't create the account: " + error.message, true);
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0)
+      return say("authMsg", "That email already has a CashCow account. Tap Sign in.", true);
+    if (!data.session) say("authMsg", "Check your email and tap the link to confirm your account.");
+  });
+
+  $("resetLink").addEventListener("click", async (e) => {
+    e.preventDefault();
+    const email = $("email").value.trim();
+    if (!email) return say("authMsg", "Enter your email first.", true);
+    await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+    say("authMsg", "If that email has an account, a reset link is on its way.");
+  });
+
+  $("newPwForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { error } = await sb.auth.updateUser({ password: $("newPw").value });
+    if (error) return say("authMsg", "Couldn't save it. Use at least 8 characters.", true);
+    resetting = false;
+    history.replaceState(null, "", location.pathname);
+    refresh();
+  });
+
+  $("signOut").addEventListener("click", async (e) => { e.preventDefault(); await sb.auth.signOut(); });
+
+  document.querySelectorAll(".tool[data-kind]").forEach((b) => b.addEventListener("click", () => {
+    kind = b.dataset.kind;
+    document.querySelectorAll(".tool").forEach((t) => t.classList.toggle("on", t === b));
+    $("promptLabel").textContent = LABELS[kind][0];
+    $("prompt").placeholder = LABELS[kind][1];
+  }));
+
+  $("goBtn").addEventListener("click", async () => {
+    const prompt = $("prompt").value.trim();
+    if (prompt.length < 3) return say("workMsg", "Type what you want first.", true);
+    $("goBtn").disabled = true;
+    $("goBtn").textContent = kind === "research" ? "Researching… (up to a minute)" : "Working…";
+    say("workMsg", "");
+    try {
+      last = await api("/api/jobs", { method: "POST", body: JSON.stringify({ kind, prompt }) });
+      $("creditCount").textContent = last.credits;
+      $("resultMeta").textContent = `${last.ai === "deepseek" ? "DeepSeek research" : "Claude"} · ${prompt.slice(0, 60)}`;
+      $("result").textContent = last.result;
+      show("resultCard", true);
+      $("resultCard").scrollIntoView({ behavior: "smooth" });
+      loadLibrary();
+    } catch (e) {
+      say("workMsg", e.message, true);
+      loadMe();
+    } finally {
+      $("goBtn").disabled = false;
+      $("goBtn").textContent = "Go";
+    }
+  });
+
+  $("copyBtn").addEventListener("click", async () => {
+    if (!last) return;
+    try { await navigator.clipboard.writeText(last.result); $("copyBtn").textContent = "Copied ✓"; }
+    catch { $("copyBtn").textContent = "Couldn't copy"; }
+    setTimeout(() => ($("copyBtn").textContent = "Copy"), 1500);
+  });
+
+  $("downloadBtn").addEventListener("click", () => {
+    if (!last) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([last.result], { type: "text/plain" }));
+    a.download = `siftflow-${last.kind}-${last.id.slice(0, 8)}.txt`;
+    a.click();
+  });
+</script>
+</body>
+</html>
