@@ -81,7 +81,9 @@
   .result pre code { background:none; padding:0; }
   .result table { border-collapse:collapse; width:100%; display:block; overflow-x:auto; }
   .result th, .result td { border:1px solid var(--line); padding:6px 8px; text-align:left; }
-  .result img.gen { width:100%; border-radius:14px; display:block; border:1px solid var(--line); }
+  .result img.gen, .result video { width:100%; border-radius:14px; display:block; border:1px solid var(--line); background:#000; }
+  .result audio { width:100%; }
+  select { width:100%; padding:12px; border-radius:12px; border:1px solid var(--line); background:#0d1122; color:var(--text); font-size:16px; font-family:inherit; }
   .actions { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
   .actions button { padding:11px 8px; font-size:14px; }
   .lib-tabs { display:flex; gap:6px; margin:4px 0 10px; flex-wrap:wrap; }
@@ -125,8 +127,8 @@
 <main>
   <section class="card hero" id="signinCard">
     <h1>One app.<br><span>The best AI for every job.</span></h1>
-    <p>Write with Claude, research with DeepSeek, make images with ChatGPT — all in one place, with one set of credits.</p>
-    <div class="ais"><span>✍️ Claude</span><span>🔎 DeepSeek</span><span>🖼️ ChatGPT</span><span>🎬 HeyGen soon</span><span>🎲 Games soon</span></div>
+    <p>Write with Claude, research with DeepSeek, make images with ChatGPT, avatar videos with HeyGen and voiceovers with ElevenLabs — one app, one set of credits.</p>
+    <div class="ais"><span>✍️ Claude</span><span>🔎 DeepSeek</span><span>🖼️ ChatGPT</span><span>🎬 HeyGen</span><span>🎙️ ElevenLabs</span><span>🎲 Games soon</span></div>
     <form id="signinForm">
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="email" required />
@@ -151,13 +153,23 @@
       <button class="tool on" data-kind="write"><span class="ic">✍️</span>Build / Write<small>Claude · 2 credits</small></button>
       <button class="tool" data-kind="research"><span class="ic">🔎</span>Research<small>DeepSeek · 2 credits</small></button>
       <button class="tool" data-kind="image"><span class="ic">🖼️</span>Image<small>ChatGPT · 3 credits</small></button>
-      <button class="tool" disabled><span class="ic">🎬</span>Video<small>Coming soon</small></button>
+      <button class="tool" data-kind="video"><span class="ic">🎬</span>Avatar video<small>HeyGen · 50/min</small></button>
+      <button class="tool" data-kind="voice"><span class="ic">🎙️</span>Voiceover<small>ElevenLabs · 5/min</small></button>
       <button class="tool" disabled><span class="ic">🎲</span>Game<small>Coming soon</small></button>
-      <button class="tool" disabled><span class="ic">🎙️</span>Voice<small>Coming soon</small></button>
     </div>
     <label for="prompt" id="promptLabel">What should Claude build or write?</label>
     <div class="chips" id="chips"></div>
+    <div id="pickers" class="hidden" style="margin-top:10px">
+      <div id="avatarWrap" class="hidden">
+        <label for="avatarSel">Avatar</label>
+        <div class="row" style="align-items:center"><select id="avatarSel"></select><img id="avatarPic" alt="" style="flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover;background:#0d1122;border:1px solid var(--line)" /></div>
+      </div>
+      <label for="voiceSel">Voice</label>
+      <select id="voiceSel"></select>
+      <p class="msg" id="pickMsg" style="color:var(--muted)"></p>
+    </div>
     <textarea id="prompt" maxlength="4000" style="margin-top:10px"></textarea>
+    <p class="msg" id="costHint" style="color:var(--muted)"></p>
     <button class="primary" id="goBtn" style="margin-top:12px">Go</button>
     <div class="working" id="working"><div class="orb"></div><p id="workingText">Working…</p></div>
     <p class="msg" id="workMsg"></p>
@@ -177,7 +189,7 @@
   <section class="card hidden" id="libraryCard">
     <h2 style="margin:0 0 6px; font-size:18px">My Library</h2>
     <div class="lib-tabs" id="libTabs">
-      <button class="on" data-f="all">All</button><button data-f="write">Writing</button><button data-f="research">Research</button><button data-f="image">Images</button>
+      <button class="on" data-f="all">All</button><button data-f="write">Writing</button><button data-f="research">Research</button><button data-f="image">Images</button><button data-f="video">Videos</button><button data-f="voice">Voice</button>
     </div>
     <div id="library"><p class="msg" style="color:var(--muted)">Nothing yet. Your results show up here.</p></div>
   </section>
@@ -188,7 +200,7 @@
 <div class="overlay hidden" id="buySheet">
   <div class="sheet">
     <h2>Get more credits</h2>
-    <p>1 credit ≈ 10¢. Writing and research use 2 credits, images use 3.</p>
+    <p>1 credit ≈ 10¢. Writing and research use 2, images 3, voiceovers 5 a minute, avatar videos 50 a minute.</p>
     <div id="packs"></div>
     <button class="ghost" id="closeBuy" style="width:100%">Not now</button>
     <p class="msg" id="buyMsg"></p>
@@ -235,6 +247,22 @@
         ["🎲 Game art", "Board game cover art for a game about [theme], colorful and fun, no text."],
         ["📸 Product photo", "A clean studio product photo of [product] on a white background, soft shadows."],
       ] },
+    voice: { label: "Type the script to read aloud", ai: "ElevenLabs", icon: "🎙️", perMinute: 5,
+      placeholder: "Example: Welcome to CashCow, where simple apps make life easier…",
+      wait: ["ElevenLabs is recording…", "Adding the finishing touches…"],
+      chips: [
+        ["📣 Radio ad", "Tired of [problem]? [Business] makes it easy. [Offer]. Visit [website] today!"],
+        ["📞 Phone greeting", "Thanks for calling [business]. We're here to help. Please leave your name and number and we'll call you back soon."],
+        ["🎬 Video intro", "Hi, I'm [name] from [business], and today I'll show you [topic] in under a minute."],
+      ] },
+    video: { label: "Type what the avatar should say", ai: "HeyGen", icon: "🎬", perMinute: 50,
+      placeholder: "Example: Hi! I'm here to show you how CashCow apps make everyday life easier…",
+      wait: ["Sending your script to HeyGen…"],
+      chips: [
+        ["📣 Product promo", "Hi! Let me show you [product]. It helps you [benefit] in just a few taps. Try it today at [website]."],
+        ["👋 Welcome video", "Welcome to [business]! I'm so glad you're here. Here's what we can do for you: [services]."],
+        ["🎓 How-to", "In this short video, I'll show you how to [task] in three easy steps. First, [step one]."],
+      ] },
   };
 
   let kind = "write", session = null, resetting = /type=recovery/.test(location.hash);
@@ -244,6 +272,9 @@
   function say(id, text, tone) { const el = $(id); el.textContent = text || ""; el.className = "msg" + (tone ? " " + tone : ""); }
   function toast(text) { const t = document.createElement("div"); t.className = "toast"; t.textContent = text; document.body.append(t); setTimeout(() => t.remove(), 2600); }
   const isImage = (it) => it.kind === "image";
+  const isMedia = (it) => it.kind === "voice" || it.kind === "video";
+  let options = null;
+  const polling = {};
   const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
   const tool = (k) => TOOLS[k] || TOOLS.write;
 
@@ -263,28 +294,90 @@
 
   function fillResult(box, item) {
     box.textContent = "";
-    if (isImage(item)) {
+    if (item.status === "running") {
+      const p = document.createElement("p"); p.style.color = "var(--muted)";
+      p.textContent = "🎬 HeyGen is making this video. It usually takes 2–5 minutes, and it will appear here when it's ready. You can leave this page.";
+      box.append(p);
+    } else if (isImage(item)) {
       const img = document.createElement("img");
       img.className = "gen"; img.alt = item.prompt || "Generated image"; img.src = item.result; img.loading = "lazy";
       box.append(img);
+    } else if (item.kind === "voice") {
+      const a = document.createElement("audio"); a.controls = true; a.src = item.result; a.preload = "metadata"; box.append(a);
+    } else if (item.kind === "video") {
+      const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.src = item.result; v.preload = "metadata"; box.append(v);
     } else box.innerHTML = md(item.result);
+  }
+
+  function pollJob(id) {
+    if (polling[id]) return;
+    polling[id] = setInterval(async () => {
+      try {
+        const job = await api("/jobs/" + id);
+        if (job.status === "running") return;
+        clearInterval(polling[id]); delete polling[id];
+        if (job.status === "done") {
+          toast("🎬 Your video is ready!");
+          if (last && last.id === id) showResult(job);
+        } else { toast(job.error || "The video couldn't be made."); loadMe(); }
+        loadLibrary();
+      } catch { /* try again next time */ }
+    }, 10000);
+  }
+
+  async function loadOptions() {
+    if (options) return options;
+    say("pickMsg", "Loading voices…");
+    try { options = await api("/options"); say("pickMsg", ""); }
+    catch (e) { say("pickMsg", e.message, "bad"); options = { voices: [], avatars: [], heygen_voices: [] }; }
+    return options;
+  }
+
+  function fillSelect(sel, list, empty) {
+    sel.textContent = "";
+    if (!list.length) { const o = document.createElement("option"); o.value = ""; o.textContent = empty; sel.append(o); return; }
+    for (const it of list) { const o = document.createElement("option"); o.value = it.id; o.textContent = it.info ? `${it.name} (${it.info})` : it.name; sel.append(o); }
+  }
+
+  async function showPickers(k) {
+    const on = k === "voice" || k === "video";
+    show("pickers", on);
+    if (!on) return;
+    show("avatarWrap", k === "video");
+    const o = await loadOptions();
+    if (kind !== k) return;
+    if (k === "voice") fillSelect($("voiceSel"), o.voices, "Voiceovers aren't set up yet");
+    else {
+      fillSelect($("voiceSel"), o.heygen_voices, "Avatar videos aren't set up yet");
+      fillSelect($("avatarSel"), o.avatars, "Avatar videos aren't set up yet");
+      const pic = () => { const a = o.avatars.find((x) => x.id === $("avatarSel").value); $("avatarPic").src = a && a.image ? a.image : ""; };
+      $("avatarSel").onchange = pic; pic();
+    }
+  }
+
+  function updateCost() {
+    const t = TOOLS[kind];
+    if (!t.perMinute) { say("costHint", ""); return; }
+    const mins = Math.max(1, Math.ceil($("prompt").value.trim().length / 900));
+    say("costHint", `About ${mins} minute${mins > 1 ? "s" : ""} of speech · ${mins * t.perMinute} credits`);
   }
 
   function renderLibrary() {
     const box = $("library");
     box.textContent = "";
-    const items = library.filter((it) => libFilter === "all" || it.kind === libFilter);
+    const items = library.filter((it) => (it.status !== "running" || it.kind === "video") && (libFilter === "all" || it.kind === libFilter));
+    items.filter((it) => it.status === "running").forEach((it) => pollJob(it.id));
     if (!items.length) { box.innerHTML = '<p class="msg" style="color:var(--muted)">Nothing here yet. Your results show up here.</p>'; return; }
     for (const it of items) {
       const d = document.createElement("details"); d.className = "lib-item";
       const s = document.createElement("summary");
       let thumb;
-      if (isImage(it)) { thumb = document.createElement("img"); thumb.src = it.result; thumb.alt = ""; thumb.loading = "lazy"; }
+      if (isImage(it) && it.result) { thumb = document.createElement("img"); thumb.src = it.result; thumb.alt = ""; thumb.loading = "lazy"; }
       else { thumb = document.createElement("div"); thumb.textContent = tool(it.kind).icon; }
       thumb.className = "thumb";
       const txt = document.createElement("div");
       const t = document.createElement("div"); t.className = "t"; t.textContent = it.prompt.length > 70 ? it.prompt.slice(0, 70) + "…" : it.prompt;
-      const m = document.createElement("div"); m.className = "m"; m.textContent = `${tool(it.kind).ai} · ${new Date(it.created_at).toLocaleString()}`;
+      const m = document.createElement("div"); m.className = "m"; m.textContent = `${tool(it.kind).ai} · ${it.status === "running" ? "Making… " : ""}${new Date(it.created_at).toLocaleString()}`;
       txt.append(t, m); s.append(thumb, txt);
       const body = document.createElement("div"); body.className = "body result";
       fillResult(body, it);
@@ -305,7 +398,8 @@
     $("resultBadge").textContent = `${tool(item.kind).icon} ${tool(item.kind).ai}`;
     $("resultTime").textContent = item.created_at ? new Date(item.created_at).toLocaleString() : "Just now";
     fillResult($("result"), item);
-    $("downloadBtn").textContent = isImage(item) ? "Save image" : "Download";
+    $("downloadBtn").textContent = isImage(item) ? "Save image" : isMedia(item) ? "Save file" : "Download";
+    if (item.status === "running") pollJob(item.id);
     show("resultCard", true);
     $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -324,6 +418,8 @@
       });
       chips.append(c);
     }
+    showPickers(k);
+    updateCost();
   }
 
   function refresh() {
@@ -442,7 +538,13 @@
     if (/\[[^\]]+\]/.test(prompt)) return say("workMsg", "Replace the [brackets] with your own details first.", "bad");
     $("goBtn").disabled = true; say("workMsg", ""); startWaiting();
     try {
-      const r = await api("/jobs", { method: "POST", body: JSON.stringify({ kind, prompt }) });
+      const body = { kind, prompt };
+      if (kind === "voice" || kind === "video") {
+        body.voice_id = $("voiceSel").value;
+        if (kind === "video") body.avatar_id = $("avatarSel").value;
+        if (!body.voice_id || (kind === "video" && !body.avatar_id)) throw new Error(kind === "video" ? "Avatar videos aren't set up yet." : "Voiceovers aren't set up yet.");
+      }
+      const r = await api("/jobs", { method: "POST", body: JSON.stringify(body) });
       setCredits(r.credits);
       showResult({ ...r, prompt, created_at: new Date().toISOString() });
       loadLibrary();
@@ -453,6 +555,8 @@
     } finally { stopWaiting(); $("goBtn").disabled = false; }
   });
 
+  $("prompt").addEventListener("input", updateCost);
+
   $("againBtn").addEventListener("click", () => {
     if (!last) return;
     selectTool(last.kind); $("prompt").value = last.prompt;
@@ -461,15 +565,17 @@
 
   $("copyBtn").addEventListener("click", async () => {
     if (!last) return;
-    try { await navigator.clipboard.writeText(last.result); toast(isImage(last) ? "Image link copied" : "Copied"); }
+    try { await navigator.clipboard.writeText(last.result); toast(isImage(last) || isMedia(last) ? "Link copied" : "Copied"); }
     catch { toast("Couldn't copy on this device"); }
   });
 
   $("downloadBtn").addEventListener("click", async () => {
     if (!last) return;
     const a = document.createElement("a");
-    if (isImage(last)) {
-      try { const blob = await (await fetch(last.result)).blob(); a.href = URL.createObjectURL(blob); a.download = `siftflow-image-${(last.id || "").slice(0, 8)}.png`; }
+    if (last.status === "running") return toast("Still being made. Try again when it's ready.");
+    if (isImage(last) || isMedia(last)) {
+      const ext = isImage(last) ? "png" : last.kind === "voice" ? "mp3" : "mp4";
+      try { const blob = await (await fetch(last.result)).blob(); a.href = URL.createObjectURL(blob); a.download = `siftflow-${last.kind}-${(last.id || "").slice(0, 8)}.${ext}`; }
       catch { window.open(last.result, "_blank"); return; }
     } else {
       a.href = URL.createObjectURL(new Blob([last.result], { type: "text/markdown" }));
@@ -480,7 +586,7 @@
 
   $("shareBtn").addEventListener("click", async () => {
     if (!last) return;
-    const data = isImage(last) ? { title: "Made with SiftFlow", url: last.result } : { title: "Made with SiftFlow", text: last.result.slice(0, 4000) };
+    const data = (isImage(last) || isMedia(last)) ? { title: "Made with SiftFlow", url: last.result } : { title: "Made with SiftFlow", text: last.result.slice(0, 4000) };
     try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url || data.text); toast("Copied to share"); } }
     catch { /* share canceled */ }
   });
