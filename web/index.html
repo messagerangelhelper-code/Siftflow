@@ -83,6 +83,13 @@
   .result th, .result td { border:1px solid var(--line); padding:6px 8px; text-align:left; }
   .result img.gen, .result video { width:100%; border-radius:14px; display:block; border:1px solid var(--line); background:#000; }
   .result audio { width:100%; }
+  .pics { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .pics button { padding:0; border-radius:12px; overflow:hidden; border:2px solid transparent; background:#0d1122; aspect-ratio:1; position:relative; }
+  .pics button img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pics button.on { border-color:var(--accent); box-shadow:0 0 0 2px rgba(124,92,255,.35); }
+  .pics button.on::after { content:"✓"; position:absolute; top:4px; right:6px; background:var(--accent); color:#fff; border-radius:999px; font-size:12px; width:20px; height:20px; display:grid; place-items:center; }
+  .chip.seg { flex:1; }
+  .chip.seg.on { border-color:var(--accent); background:rgba(124,92,255,.15); }
   select { width:100%; padding:12px; border-radius:12px; border:1px solid var(--line); background:#0d1122; color:var(--text); font-size:16px; font-family:inherit; }
   .actions { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
   .actions button { padding:11px 8px; font-size:14px; }
@@ -128,7 +135,7 @@
   <section class="card hero" id="signinCard">
     <h1>One app.<br><span>The best AI for every job.</span></h1>
     <p>Write with Claude, research with DeepSeek, make images with ChatGPT, avatar videos with HeyGen and voiceovers with ElevenLabs — one app, one set of credits.</p>
-    <div class="ais"><span>✍️ Claude</span><span>🔎 DeepSeek</span><span>🖼️ ChatGPT</span><span>🎬 HeyGen</span><span>🎙️ ElevenLabs</span><span>🎲 Games soon</span></div>
+    <div class="ais"><span>✍️ Claude</span><span>🔎 DeepSeek</span><span>🖼️ ChatGPT</span><span>🎥 Kling & Veo</span><span>🍌 Nano Banana</span><span>🎬 HeyGen</span><span>🎙️ ElevenLabs</span><span>🎲 Games soon</span></div>
     <form id="signinForm">
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="email" required />
@@ -153,12 +160,46 @@
       <button class="tool on" data-kind="write"><span class="ic">✍️</span>Build / Write<small>Claude · 2 credits</small></button>
       <button class="tool" data-kind="research"><span class="ic">🔎</span>Research<small>DeepSeek · 2 credits</small></button>
       <button class="tool" data-kind="image"><span class="ic">🖼️</span>Image<small>ChatGPT · 3 credits</small></button>
+      <button class="tool" data-kind="scene"><span class="ic">🎥</span>Cinematic scene<small>Kling · Veo</small></button>
       <button class="tool" data-kind="video"><span class="ic">🎬</span>Avatar video<small>HeyGen · 50/min</small></button>
       <button class="tool" data-kind="voice"><span class="ic">🎙️</span>Voiceover<small>ElevenLabs · 5/min</small></button>
+      <button class="tool" data-kind="music"><span class="ic">🎵</span>Music<small>Film score · from 8</small></button>
       <button class="tool" disabled><span class="ic">🎲</span>Game<small>Coming soon</small></button>
     </div>
     <label for="prompt" id="promptLabel">What should Claude build or write?</label>
     <div class="chips" id="chips"></div>
+    <div id="engineWrap" class="hidden" style="margin-top:10px">
+      <label>Image AI</label>
+      <div class="row">
+        <button type="button" class="chip seg on" data-engine="chatgpt">ChatGPT · 3 credits</button>
+        <button type="button" class="chip seg" data-engine="nano">Nano Banana · 5 credits</button>
+      </div>
+      <p class="msg" style="color:var(--muted)" id="engineNote">Nano Banana keeps the same faces and characters when you add reference pictures.</p>
+    </div>
+    <div id="sceneWrap" class="hidden" style="margin-top:10px">
+      <label for="sceneModel">Style and length</label>
+      <select id="sceneModel">
+        <option value="kling:5">Kling · 5 seconds · 25 credits</option>
+        <option value="kling:10">Kling · 10 seconds · 50 credits</option>
+        <option value="veo:8">Veo · 8 seconds with sound · 60 credits (most movie-like)</option>
+      </select>
+    </div>
+    <div id="musicWrap" class="hidden" style="margin-top:10px">
+      <label for="musicLen">Length</label>
+      <select id="musicLen">
+        <option value="30">30 seconds · 8 credits</option>
+        <option value="60" selected>1 minute · 15 credits</option>
+        <option value="120">2 minutes · 30 credits</option>
+      </select>
+    </div>
+    <div id="picWrap" class="hidden" style="margin-top:10px">
+      <label id="picLabel">Starting picture</label>
+      <div class="pics" id="pics"></div>
+      <label class="ghost upbtn" style="display:inline-block;margin-top:8px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer;font-size:14px;color:var(--text)">
+        📷 Upload a photo<input type="file" id="upload" accept="image/*" hidden />
+      </label>
+      <p class="msg" id="picMsg" style="color:var(--muted)"></p>
+    </div>
     <div id="pickers" class="hidden" style="margin-top:10px">
       <div id="avatarWrap" class="hidden">
         <label for="avatarSel">Avatar</label>
@@ -189,7 +230,7 @@
   <section class="card hidden" id="libraryCard">
     <h2 style="margin:0 0 6px; font-size:18px">My Library</h2>
     <div class="lib-tabs" id="libTabs">
-      <button class="on" data-f="all">All</button><button data-f="write">Writing</button><button data-f="research">Research</button><button data-f="image">Images</button><button data-f="video">Videos</button><button data-f="voice">Voice</button>
+      <button class="on" data-f="all">All</button><button data-f="write">Writing</button><button data-f="research">Research</button><button data-f="image">Images</button><button data-f="scene">Scenes</button><button data-f="video">Avatars</button><button data-f="voice">Voice</button><button data-f="music">Music</button>
     </div>
     <div id="library"><p class="msg" style="color:var(--muted)">Nothing yet. Your results show up here.</p></div>
   </section>
@@ -200,7 +241,7 @@
 <div class="overlay hidden" id="buySheet">
   <div class="sheet">
     <h2>Get more credits</h2>
-    <p>1 credit ≈ 10¢. Writing and research use 2, images 3, voiceovers 5 a minute, avatar videos 50 a minute.</p>
+    <p>1 credit ≈ 10¢. Writing and research 2 · images 3–5 · voiceovers 5/min · music from 8 · cinematic scenes 25–60 · avatar videos 50/min.</p>
     <div id="packs"></div>
     <button class="ghost" id="closeBuy" style="width:100%">Not now</button>
     <p class="msg" id="buyMsg"></p>
@@ -255,6 +296,24 @@
         ["📞 Phone greeting", "Thanks for calling [business]. We're here to help. Please leave your name and number and we'll call you back soon."],
         ["🎬 Video intro", "Hi, I'm [name] from [business], and today I'll show you [topic] in under a minute."],
       ] },
+    scene: { label: "Describe what happens in this shot", ai: "Cinematic", icon: "🎥",
+      placeholder: "Example: Slow push-in as Moses raises his staff, wind whipping his robe, the sea beginning to part at golden hour.",
+      wait: ["Sending your scene to the cinematic AI…"],
+      chips: [
+        ["🌅 Epic wide shot", "Slow aerial push-in over [place] at golden hour, dramatic clouds, cinematic lighting."],
+        ["🙏 Emotional close-up", "Close-up of [person] as [emotion], soft window light, gentle camera drift, tears in the eyes."],
+        ["🚶 Walking scene", "[Person] walks through [place], camera tracking beside them, natural light, film look."],
+        ["📜 Biblical moment", "[Biblical scene], ancient Middle East setting, robes and sandals, warm torchlight, slow cinematic camera move."],
+      ] },
+    music: { label: "Describe the music", ai: "Music", icon: "🎵",
+      placeholder: "Example: Emotional orchestral film score, soft piano opening that builds to strings and choir, hopeful ending.",
+      wait: ["Composing your music…"],
+      chips: [
+        ["🎻 Epic biblical", "Epic orchestral film score with choir and ancient Middle Eastern instruments, building to a powerful climax."],
+        ["🎹 Emotional piano", "Gentle emotional piano with soft strings, reflective and hopeful, for a life story video."],
+        ["🙌 Gospel uplifting", "Uplifting gospel instrumental with organ, claps and warm bass, joyful and inspiring."],
+        ["📣 Ad background", "Upbeat modern background music for an ad, light percussion and synths, positive energy."],
+      ] },
     video: { label: "Type what the avatar should say", ai: "HeyGen", icon: "🎬", perMinute: 50,
       placeholder: "Example: Hi! I'm here to show you how CashCow apps make everyday life easier…",
       wait: ["Sending your script to HeyGen…"],
@@ -272,8 +331,10 @@
   function say(id, text, tone) { const el = $(id); el.textContent = text || ""; el.className = "msg" + (tone ? " " + tone : ""); }
   function toast(text) { const t = document.createElement("div"); t.className = "toast"; t.textContent = text; document.body.append(t); setTimeout(() => t.remove(), 2600); }
   const isImage = (it) => it.kind === "image";
-  const isMedia = (it) => it.kind === "voice" || it.kind === "video";
-  let options = null;
+  const isMedia = (it) => ["voice", "video", "scene", "music"].includes(it.kind);
+  let options = null, engine = "chatgpt", picked = [];
+  const ASYNC_AI = ["heygen", "kling", "veo", "nano-banana", "eleven-music"];
+  const isAsync = (it) => ASYNC_AI.includes(it.ai);
   const polling = {};
   const md = (text) => DOMPurify.sanitize(marked.parse(text || ""));
   const tool = (k) => TOOLS[k] || TOOLS.write;
@@ -296,15 +357,18 @@
     box.textContent = "";
     if (item.status === "running") {
       const p = document.createElement("p"); p.style.color = "var(--muted)";
-      p.textContent = "🎬 HeyGen is making this video. It usually takes 2–5 minutes, and it will appear here when it's ready. You can leave this page.";
+      p.textContent = item.kind === "video" ? "🎬 HeyGen is making this video. It usually takes 2–5 minutes, and it will appear here when it's ready. You can leave this page."
+        : item.kind === "scene" ? "🎥 Your cinematic scene is rendering. It usually takes 1–5 minutes. You can leave this page; it will be in My Library."
+        : item.kind === "music" ? "🎵 Your music is being composed. It usually takes under a minute."
+        : "🖼️ Nano Banana is making your picture. It usually takes under a minute.";
       box.append(p);
     } else if (isImage(item)) {
       const img = document.createElement("img");
       img.className = "gen"; img.alt = item.prompt || "Generated image"; img.src = item.result; img.loading = "lazy";
       box.append(img);
-    } else if (item.kind === "voice") {
+    } else if (item.kind === "voice" || item.kind === "music") {
       const a = document.createElement("audio"); a.controls = true; a.src = item.result; a.preload = "metadata"; box.append(a);
-    } else if (item.kind === "video") {
+    } else if (item.kind === "video" || item.kind === "scene") {
       const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.src = item.result; v.preload = "metadata"; box.append(v);
     } else box.innerHTML = md(item.result);
   }
@@ -317,9 +381,9 @@
         if (job.status === "running") return;
         clearInterval(polling[id]); delete polling[id];
         if (job.status === "done") {
-          toast("🎬 Your video is ready!");
+          toast(job.kind === "music" ? "🎵 Your music is ready!" : job.kind === "image" ? "🖼️ Your picture is ready!" : "🎬 Your video is ready!");
           if (last && last.id === id) showResult(job);
-        } else { toast(job.error || "The video couldn't be made."); loadMe(); }
+        } else { toast(job.error || "That couldn't be made. Your credits were given back."); loadMe(); }
         loadLibrary();
       } catch { /* try again next time */ }
     }, 10000);
@@ -355,8 +419,65 @@
     }
   }
 
+  // ---- Picture picker (library images + uploads)
+  function libraryImages() { return library.filter((it) => it.kind === "image" && it.status === "done" && it.result); }
+  function renderPics() {
+    const box = $("pics"); box.textContent = "";
+    const imgs = libraryImages().slice(0, 16);
+    picked = picked.filter((u) => imgs.some((i) => i.result === u));
+    if (!imgs.length) { say("picMsg", "No pictures yet. Upload a photo or make one with Image first."); return; }
+    say("picMsg", kind === "scene" ? "Tap the picture this shot starts from." : "Tap up to 3 pictures of the people or style to keep (optional).");
+    for (const it of imgs) {
+      const b = document.createElement("button"); b.type = "button"; b.classList.toggle("on", picked.includes(it.result));
+      const img = document.createElement("img"); img.src = it.result; img.alt = ""; img.loading = "lazy"; b.append(img);
+      b.addEventListener("click", () => {
+        if (kind === "scene") picked = picked.includes(it.result) ? [] : [it.result];
+        else if (picked.includes(it.result)) picked = picked.filter((u) => u !== it.result);
+        else if (picked.length < 3) picked.push(it.result);
+        renderPics();
+      });
+      box.append(b);
+    }
+  }
+  function updatePanels() {
+    show("engineWrap", kind === "image");
+    show("sceneWrap", kind === "scene");
+    show("musicWrap", kind === "music");
+    const pics = kind === "scene" || (kind === "image" && engine === "nano");
+    show("picWrap", pics);
+    $("picLabel").textContent = kind === "scene" ? "Starting picture" : "Reference pictures (optional)";
+    if (pics) renderPics();
+  }
+  document.querySelectorAll(".chip.seg").forEach((b) => b.addEventListener("click", () => {
+    engine = b.dataset.engine;
+    document.querySelectorAll(".chip.seg").forEach((x) => x.classList.toggle("on", x === b));
+    picked = []; updatePanels(); updateCost();
+  }));
+  async function shrink(file) {
+    const img = await createImageBitmap(file);
+    const scale = Math.min(1, 2048 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.9);
+  }
+  $("upload").addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    say("picMsg", "Uploading…");
+    try {
+      const data = await shrink(f);
+      const item = await api("/upload", { method: "POST", body: JSON.stringify({ data }) });
+      library.unshift(item);
+      if (kind === "scene") picked = [item.result]; else if (picked.length < 3) picked.push(item.result);
+      renderPics(); renderLibrary(); toast("Photo added to your library");
+    } catch (err) { say("picMsg", err.message || "Couldn't upload that photo.", "bad"); }
+  });
+
   function updateCost() {
     const t = TOOLS[kind];
+    if (kind === "scene") { say("costHint", `${$("sceneModel").selectedOptions[0].textContent.split("·").pop().trim()}`); return; }
+    if (kind === "music") { say("costHint", $("musicLen").selectedOptions[0].textContent.split("·").pop().trim()); return; }
+    if (kind === "image") { say("costHint", engine === "nano" ? "5 credits" : "3 credits"); return; }
     if (!t.perMinute) { say("costHint", ""); return; }
     const mins = Math.max(1, Math.ceil($("prompt").value.trim().length / 900));
     say("costHint", `About ${mins} minute${mins > 1 ? "s" : ""} of speech · ${mins * t.perMinute} credits`);
@@ -365,7 +486,7 @@
   function renderLibrary() {
     const box = $("library");
     box.textContent = "";
-    const items = library.filter((it) => (it.status !== "running" || it.kind === "video") && (libFilter === "all" || it.kind === libFilter));
+    const items = library.filter((it) => (it.status !== "running" || isAsync(it)) && (libFilter === "all" || it.kind === libFilter));
     items.filter((it) => it.status === "running").forEach((it) => pollJob(it.id));
     if (!items.length) { box.innerHTML = '<p class="msg" style="color:var(--muted)">Nothing here yet. Your results show up here.</p>'; return; }
     for (const it of items) {
@@ -390,7 +511,7 @@
   }
 
   async function loadLibrary() {
-    try { library = (await api("/library")).items || []; renderLibrary(); } catch { /* optional */ }
+    try { library = (await api("/library")).items || []; renderLibrary(); if (!$("picWrap").classList.contains("hidden")) renderPics(); } catch { /* optional */ }
   }
 
   function showResult(item) {
@@ -419,6 +540,8 @@
       chips.append(c);
     }
     showPickers(k);
+    picked = [];
+    updatePanels();
     updateCost();
   }
 
@@ -539,6 +662,12 @@
     $("goBtn").disabled = true; say("workMsg", ""); startWaiting();
     try {
       const body = { kind, prompt };
+      if (kind === "image") { body.engine = engine; if (engine === "nano") body.image_urls = picked; }
+      if (kind === "scene") {
+        if (!picked.length) throw new Error("Pick or upload the starting picture first.");
+        const [m, d] = $("sceneModel").value.split(":"); body.model = m; body.duration = Number(d); body.image_urls = picked;
+      }
+      if (kind === "music") body.duration = Number($("musicLen").value);
       if (kind === "voice" || kind === "video") {
         body.voice_id = $("voiceSel").value;
         if (kind === "video") body.avatar_id = $("avatarSel").value;
@@ -556,6 +685,8 @@
   });
 
   $("prompt").addEventListener("input", updateCost);
+  $("sceneModel").addEventListener("change", updateCost);
+  $("musicLen").addEventListener("change", updateCost);
 
   $("againBtn").addEventListener("click", () => {
     if (!last) return;
@@ -574,7 +705,7 @@
     const a = document.createElement("a");
     if (last.status === "running") return toast("Still being made. Try again when it's ready.");
     if (isImage(last) || isMedia(last)) {
-      const ext = isImage(last) ? "png" : last.kind === "voice" ? "mp3" : "mp4";
+      const ext = isImage(last) ? "png" : (last.kind === "voice" || last.kind === "music") ? "mp3" : "mp4";
       try { const blob = await (await fetch(last.result)).blob(); a.href = URL.createObjectURL(blob); a.download = `siftflow-${last.kind}-${(last.id || "").slice(0, 8)}.${ext}`; }
       catch { window.open(last.result, "_blank"); return; }
     } else {
