@@ -88,8 +88,8 @@
   .pics button img { width:100%; height:100%; object-fit:cover; display:block; }
   .pics button.on { border-color:var(--accent); box-shadow:0 0 0 2px rgba(124,92,255,.35); }
   .pics button.on::after { content:"✓"; position:absolute; top:4px; right:6px; background:var(--accent); color:#fff; border-radius:999px; font-size:12px; width:20px; height:20px; display:grid; place-items:center; }
-  .chip.seg { flex:1; }
-  .chip.seg.on { border-color:var(--accent); background:rgba(124,92,255,.15); }
+  .chip.seg, .chip.tseg { flex:1; }
+  .chip.seg.on, .chip.tseg.on { border-color:var(--accent); background:rgba(124,92,255,.15); }
   select { width:100%; padding:12px; border-radius:12px; border:1px solid var(--line); background:#0d1122; color:var(--text); font-size:16px; font-family:inherit; }
   .actions { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
   .actions button { padding:11px 8px; font-size:14px; }
@@ -175,6 +175,13 @@
         <button type="button" class="chip seg" data-engine="nano">Nano Banana · 5 credits</button>
       </div>
       <p class="msg" style="color:var(--muted)" id="engineNote">Nano Banana keeps the same faces and characters when you add reference pictures.</p>
+    </div>
+    <div id="textEngineWrap" class="hidden" style="margin-top:10px">
+      <label>Which AI</label>
+      <div class="row">
+        <button type="button" class="chip tseg on" data-tengine="" id="tDefault">Claude · 2 credits</button>
+        <button type="button" class="chip tseg" data-tengine="qwen">Qwen · 2 credits</button>
+      </div>
     </div>
     <div id="sceneWrap" class="hidden" style="margin-top:10px">
       <label for="sceneModel">Style and length</label>
@@ -332,7 +339,7 @@
   function toast(text) { const t = document.createElement("div"); t.className = "toast"; t.textContent = text; document.body.append(t); setTimeout(() => t.remove(), 2600); }
   const isImage = (it) => it.kind === "image";
   const isMedia = (it) => ["voice", "video", "scene", "music"].includes(it.kind);
-  let options = null, engine = "chatgpt", picked = [];
+  let options = null, engine = "chatgpt", picked = [], textEngine = "";
   const ASYNC_AI = ["heygen", "kling", "veo", "nano-banana", "eleven-music"];
   const isAsync = (it) => ASYNC_AI.includes(it.ai);
   const polling = {};
@@ -441,6 +448,8 @@
   }
   function updatePanels() {
     show("engineWrap", kind === "image");
+    show("textEngineWrap", kind === "write" || kind === "research");
+    $("tDefault").textContent = (kind === "research" ? "DeepSeek" : "Claude") + " · 2 credits";
     show("sceneWrap", kind === "scene");
     show("musicWrap", kind === "music");
     const pics = kind === "scene" || (kind === "image" && engine === "nano");
@@ -452,6 +461,10 @@
     engine = b.dataset.engine;
     document.querySelectorAll(".chip.seg").forEach((x) => x.classList.toggle("on", x === b));
     picked = []; updatePanels(); updateCost();
+  }));
+  document.querySelectorAll(".chip.tseg").forEach((b) => b.addEventListener("click", () => {
+    textEngine = b.dataset.tengine;
+    document.querySelectorAll(".chip.tseg").forEach((x) => x.classList.toggle("on", x === b));
   }));
   async function shrink(file) {
     const img = await createImageBitmap(file);
@@ -663,6 +676,7 @@
     try {
       const body = { kind, prompt };
       if (kind === "image") { body.engine = engine; if (engine === "nano") body.image_urls = picked; }
+      if ((kind === "write" || kind === "research") && textEngine) body.engine = textEngine;
       if (kind === "scene") {
         if (!picked.length) throw new Error("Pick or upload the starting picture first.");
         const [m, d] = $("sceneModel").value.split(":"); body.model = m; body.duration = Number(d); body.image_urls = picked;
